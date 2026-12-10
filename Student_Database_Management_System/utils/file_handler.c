@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <errno.h>
 #include "file_handler.h"
 
 void saveToFile(LinkedList* list, const char* filename) {
@@ -21,14 +22,17 @@ void saveToFile(LinkedList* list, const char* filename) {
 }
 
 LinkedList* loadFromFile(const char* filename) {
-    FILE* file = fopen(filename, "rb");
-    if (file == NULL) {
-        printf("Error: Unable to open file for reading.\n");
-        return NULL;
-    }
     LinkedList* list = createLinkedList();
     if (list == NULL) {
-        fclose(file);
+        return NULL;
+    }
+    FILE* file = fopen(filename, "rb");
+    if (file == NULL) {
+        if (errno == ENOENT) {
+            return list;
+        }
+        printf("Error: Unable to open file for reading.\n");
+        destroyLinkedList(list);
         return NULL;
     }
     Student student;

@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "student_service/student_service.h"
 
-int main() {
+int main(void) {
     int choice;
     initializeStudentService();
 
@@ -14,7 +14,11 @@ int main() {
         printf("5. Delete Student\n");
         printf("0. Exit\n");
         printf("Enter your choice: ");
-        scanf("%d", &choice);
+        if (scanf("%d", &choice) != 1) {
+            printf("Invalid choice. Please enter a number.\n");
+            clearInputBuffer();
+            continue;
+        }
 
         // Clear the input buffer
         clearInputBuffer();

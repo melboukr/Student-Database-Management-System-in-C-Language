@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include "student_service.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -8,20 +7,27 @@
 static LinkedList* studentsList = NULL;
 const char* studentDataFile = "data/studentDataFile.txt";
 
-void initializeStudentService() {
+void initializeStudentService(void) {
     studentsList = loadFromFile(studentDataFile);
+    if (studentsList == NULL) {
+        studentsList = createLinkedList();
+    }
+    if (studentsList == NULL) {
+        fprintf(stderr, "Error: Unable to initialize student storage.\n");
+        exit(EXIT_FAILURE);
+    }
 }
 
-void cleanupStudentService() {
+void cleanupStudentService(void) {
     destroyLinkedList(studentsList);
     studentsList = NULL;
 }
 
-void updateDataService() {
+void updateDataService(void) {
     saveToFile(studentsList, studentDataFile);
 }
 
-void displayAllStudentsService() {
+void displayAllStudentsService(void) {
     displayLinkedList(studentsList);
 }
 
@@ -48,30 +54,34 @@ bool isValidGrade(float grade) {
 }
 
 bool isNumericInput(const char* input) {
+    bool hasDigit = false;
     for (int i = 0; input[i] != '\0'; i++) {
         if (!isdigit(input[i]) && input[i] != '.' && input[i] != '-') {
             return false;
         }
+        if (isdigit(input[i])) {
+            hasDigit = true;
+        }
     }
-    return true;
+    return hasDigit;
 }
 
-void clearInputBuffer() {
+void clearInputBuffer(void) {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-void addStudentService() {
+void addStudentService(void) {
     Student newStudent;
     printf("Enter Student Name: ");
-    scanf(" %[^\n]", newStudent.name);
+    scanf(" %49[^\n]", newStudent.name);
 
     int rollNumber;
     char input[50];
     bool validRollNumber = false; // Flag to control loop
     do {
         printf("Enter Roll Number: ");
-        scanf("%s", input);
+        scanf("%49s", input);
         if (!isNumericInput(input)) {
             printf("Error: Invalid input. Please enter a valid roll number.\n");
             continue;
@@ -89,7 +99,7 @@ void addStudentService() {
     int age;
     do {
         printf("Enter Age: ");
-        scanf("%s", input);
+        scanf("%49s", input);
         if (!isNumericInput(input)) {
             printf("Error: Invalid input. Please enter a valid age.\n");
             continue;
@@ -105,7 +115,7 @@ void addStudentService() {
     float grade;
     do {
         printf("Enter Grade: ");
-        scanf("%s", input);
+        scanf("%49s", input);
         if (!isNumericInput(input)) {
             printf("Error: Invalid input. Please enter a valid grade.\n");
             continue;
@@ -127,7 +137,7 @@ void addStudentService() {
 }
 
 
-void searchStudentService() {
+void searchStudentService(void) {
     int rollNumber;
     printf("Enter Roll Number to search: ");
     scanf("%d", &rollNumber);
@@ -142,15 +152,22 @@ void searchStudentService() {
     }
 }
 
-void updateStudentService() {
+void updateStudentService(void) {
     int rollNumber;
     printf("Enter Roll Number to update: ");
     scanf("%d", &rollNumber);
 
     Node* result = findNode(studentsList, rollNumber);
     if (result != NULL) {
-        printf("Enter new Grade: ");
-        scanf("%f", &result->student.grade);
+        float grade;
+        do {
+            printf("Enter new Grade (0-100): ");
+            if (scanf("%f", &grade) != 1) {
+                clearInputBuffer();
+                grade = -1.0f;
+            }
+        } while (!isValidGrade(grade));
+        result->student.grade = grade;
         printf("Student information updated.\n");
         updateDataService();
     } else {
@@ -158,7 +175,7 @@ void updateStudentService() {
     }
 }
 
-void deleteStudentService() {
+void deleteStudentService(void) {
     int rollNumber;
     printf("Enter Roll Number to delete: ");
     scanf("%d", &rollNumber);

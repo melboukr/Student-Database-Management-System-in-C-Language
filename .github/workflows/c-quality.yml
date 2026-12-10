@@ -1,0 +1,14 @@
+name: C application quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build application
+        run: cc -std=c11 -Wall -Wextra -Werror Student_Database_Management_System/main.c Student_Database_Management_System/student_service/student_service.c Student_Database_Management_System/utils/file_handler.c Student_Database_Management_System/utils/linked_list.c -o student-database
+      - name: Run unit tests
+        run: cc -std=c11 -Wall -Wextra -Werror tests/test_linked_list.c Student_Database_Management_System/utils/file_handler.c Student_Database_Management_System/utils/linked_list.c -o test-linked-list && ./test-linked-list
